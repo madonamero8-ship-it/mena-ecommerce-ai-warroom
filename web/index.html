@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MENA E-Commerce AI War-Room | Egypt, KSA &amp; UAE Commerce OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #050814;
+      --bg-panel: #0b1121;
+      --bg-card: #10192e;
+      --bg-elevated: #15223d;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-glow: rgba(56, 189, 248, 0.35);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-emerald: #10b981;
+      --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+      --accent-cyan: #38bdf8;
+      --accent-cyan-soft: rgba(56, 189, 248, 0.14);
+      --accent-gold: #f59e0b;
+      --accent-gold-soft: rgba(245, 158, 11, 0.15);
+      --accent-crimson: #ef4444;
+      --accent-crimson-soft: rgba(239, 68, 68, 0.15);
+      --accent-violet: #8b5cf6;
+      --wa-bg: #0b141a;
+      --wa-bubble: #005c4b;
+      --wa-bubble-in: #1f2c34;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(56, 189, 248, 0.12), transparent),
+        radial-gradient(ellipse 70% 45% at 88% 0%, rgba(16, 185, 129, 0.10), transparent),
+        var(--bg-canvas);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    [dir="rtl"] body, [dir="rtl"] {
+      font-family: 'Cairo', 'Inter', sans-serif;
+    }
+
+    code, pre, .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 24px 56px;
+    }
+
+    /* Top Command Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 24px;
+      background: rgba(11, 17, 33, 0.86);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #f8fafc, #7dd3fc, #6ee7b7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-group {
+      display: inline-flex;
+      background: var(--bg-canvas);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      gap: 4px;
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .pill-btn:hover { color: var(--text-primary); background: rgba(255,255,255,0.04); }
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(14,165,233,0.28), rgba(16,185,129,0.25));
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--accent-emerald);
+      letter-spacing: 0.03em;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 10px var(--accent-emerald);
+      animation: pulse 2s infinite;
+    }
+
+    .status-badge.standalone { color: var(--accent-gold); }
+    .status-badge.standalone .status-dot { background: var(--accent-gold); box-shadow: 0 0 10px var(--accent-gold); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
+    }
+
+    /* Executive KPI Ribbon */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: linear-gradient(180deg, rgba(16, 25, 46, 0.95), rgba(11, 17, 33, 0.95));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--kpi-color, var(--accent-cyan)), transparent);
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin: 6px 0 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .tab-btn:hover {
+      border-color: rgba(56, 189, 248, 0.3);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(16, 185, 129, 0.14));
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+      box-shadow: 0 6px 22px rgba(14, 165, 233, 0.18);
+    }
+
+    .tab-panel { display: none; animation: fadeIn 0.25s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Two-column Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.18fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Form Styling */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--accent-cyan);
+      color: var(--text-primary);
+      background: var(--accent-cyan-soft);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+    }
+
+    textarea { resize: vertical; min-height: 70px; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .slider-val {
+      color: var(--accent-cyan);
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.32);
+    }
+
+    .btn-copy {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-copy:hover { border-color: var(--accent-emerald); color: var(--accent-emerald); }
+
+    /* COD Gauge & Action Badges */
+    .gauge-hero {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 20px;
+      align-items: center;
+      padding: 16px;
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+
+    .gauge-wrap {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      margin: 0 auto;
+    }
+
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-score {
+      font-size: 2.3rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .gauge-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .action-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+    }
+
+    .action-AUTO_CONFIRM { background: var(--accent-emerald-soft); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+    .action-WHATSAPP_OTP_VERIFY { background: var(--accent-gold-soft); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+    .action-PREPAID_REQUIRED { background: rgba(249, 115, 22, 0.16); color: #fb923c; border: 1px solid rgba(249,115,22,0.45); }
+    .action-MANUAL_REVIEW { background: var(--accent-crimson-soft); color: #f87171; border: 1px solid rgba(239,68,68,0.45); }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mini-stat {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .mini-stat-label { font-size: 0.68rem; color: var(--text-muted); }
+    .mini-stat-val { font-size: 0.92rem; font-weight: 700; margin-top: 2px; }
+
+    .signal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .signal-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border-inline-start: 3px solid var(--accent-gold);
+      font-size: 0.83rem;
+    }
+
+    .signal-item.critical, .signal-item.high { border-inline-start-color: var(--accent-crimson); }
+    .signal-item.positive { border-inline-start-color: var(--accent-emerald); }
+
+    .signal-pts {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      white-space: nowrap;
+    }
+
+    .signal-item.positive .signal-pts {
+      background: var(--accent-emerald-soft);
+      color: #6ee7b7;
+    }
+
+    /* WhatsApp Chat Preview */
+    .wa-phone {
+      background: var(--wa-bg);
+      border: 1px solid rgba(37, 211, 102, 0.28);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .wa-header {
+      background: #1f2c34;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .wa-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wa-step-tag {
+      font-size: 0.72rem;
+      color: #8696a0;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .wa-bubble {
+      background: var(--wa-bubble);
+      color: #e9edef;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .wa-replies {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .wa-reply-chip {
+      background: var(--wa-bubble-in);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #53bdeb;
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* Economics Results & Chart */
+    .econ-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .econ-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .econ-box-label { font-size: 0.72rem; color: var(--text-secondary); font-weight: 600; }
+    .econ-box-val { font-size: 1.24rem; font-weight: 800; margin-top: 4px; }
+    .text-good { color: #34d399; }
+    .text-warn { color: #fbbf24; }
+    .text-bad { color: #f87171; }
+    .text-cyan { color: #38bdf8; }
+
+    .chart-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .waterfall-row {
+      display: grid;
+      grid-template-columns: 150px 1fr 82px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 7px;
+      font-size: 0.78rem;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: var(--bg-canvas);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .bundle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .bundle-card {
+      background: linear-gradient(135deg, rgba(16,185,129,0.09), rgba(14,165,233,0.08));
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 0.8rem;
+    }
+
+    .guardrail-banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: var(--accent-emerald-soft);
+    }
+
+    .guardrail-banner.clamped {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: var(--accent-gold-soft);
+    }
+
+    .code-block {
+      background: #020617;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 0.75rem;
+      color: #a5f3fc;
+      overflow-x: auto;
+      max-height: 280px;
+      white-space: pre;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 32px;
+      padding: 20px 24px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .footer a {
+      color: var(--accent-cyan);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid, .form-grid, .econ-kpi-row, .bundle-grid { grid-template-columns: 1fr; }
+      .gauge-hero { grid-template-columns: 1fr; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <h1 data-i18n="appTitle">MENA E-Commerce AI War-Room</h1>
+          <div class="brand-sub">
+            <span data-i18n="appSub">Egypt, Saudi Arabia &amp; UAE Commerce Operations OS</span>
+            <span>·</span>
+            <span>Shopify / Salla / Zid / WooCommerce</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="pill-group" role="group" aria-label="Country Switcher">
+          <button class="pill-btn active" data-country="EG" onclick="setCountry('EG')">🇪🇬 Egypt · EGP (14%)</button>
+          <button class="pill-btn" data-country="SA" onclick="setCountry('SA')">🇸🇦 Saudi · SAR (15% ZATCA)</button>
+          <button class="pill-btn" data-country="AE" onclick="setCountry('AE')">🇦🇪 UAE · AED (5%)</button>
+        </div>
+
+        <div class="pill-group" role="group" aria-label="Language Switcher">
+          <button class="pill-btn active" data-lang="en" onclick="setLang('en')">EN</button>
+          <button class="pill-btn" data-lang="ar" onclick="setLang('ar')">العربية</button>
+        </div>
+
+        <div id="modeBadge" class="status-badge standalone">
+          <span class="status-dot"></span>
+          <span id="modeBadgeText">CHECKING ENGINE…</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- EXECUTIVE KPI RIBBON -->
+    <section class="kpi-grid">
+      <div class="kpi-card" style="--kpi-color: #38bdf8">
+        <div class="kpi-label" data-i18n="kpiTax">Active Market &amp; VAT Regime</div>
+        <div class="kpi-value" id="kpiMarketVal">Egypt · EGP</div>
+        <div class="kpi-sub" id="kpiMarketSub">Egypt 14% VAT · COD Shield Active</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color: #ef4444">
+        <div class="kpi-label" data-i18n="kpiFlagged">COD Orders Flagged (Batch)</div>
+        <div class="kpi-value" id="kpiFlaggedVal">75.0%</div>
+        <div class="kpi-sub" id="kpiFlaggedSub">Avg Risk Score: 52.4 / 100</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color: #10b981">
+        <div class="kpi-label" data-i18n="kpiProfit">Benchmark Net Profit / Order</div>
+        <div class="kpi-value text-good" id="kpiProfitVal">+165 EGP</div>
+        <div class="kpi-sub" id="kpiProfitSub">Break-Even ROAS: 3.1x</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color: #f59e0b">
+        <div class="kpi-label" data-i18n="kpiUplift">AI COD-Defense Monthly Uplift</div>
+        <div class="kpi-value text-cyan" id="kpiUpliftVal">+88,400 EGP</div>
+        <div class="kpi-sub" id="kpiUpliftSub">40% RTO reduction via WhatsApp OTP</div>
+      </div>
+    </section>
+
+    <!-- MODULE TABS -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="cod" onclick="switchTab('cod')">🛡️ <span data-i18n="tabCod">COD Fraud &amp; RTO Shield</span></button>
+      <button class="tab-btn" data-tab="econ" onclick="switchTab('econ')">📈 <span data-i18n="tabEcon">ROAS, VAT &amp; Margin Engine</span></button>
+      <button class="tab-btn" data-tab="cart" onclick="switchTab('cart')">💬 <span data-i18n="tabCart">WhatsApp Recovery Studio</span></button>
+      <button class="tab-btn" data-tab="seo" onclick="switchTab('seo')">🔍 <span data-i18n="tabSeo">Arabic SEO &amp; GEO Schema</span></button>
+    </nav>
+
+    <!-- ================= TAB 1: COD FRAUD SIMULATOR ================= -->
+    <section id="tab-cod" class="tab-panel active">
+      <div class="workspace-grid">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🧾 <span data-i18n="codInputTitle">Live Order Risk Simulator</span></div>
+            <span class="mono" style="font-size:0.75rem;color:var(--text-muted)">POST /api/score-cod</span>
+          </div>
+
+          <div class="preset-row">
+            <button class="preset-chip" onclick="loadCodPreset('safe')">✅ Loyal Repeat Buyer</button>
+            <button class="preset-chip" onclick="loadCodPreset('medium')">🟡 Vague Address / Midnight</button>
+            <button class="preset-chip" onclick="loadCodPreset('high')">🟠 High-Value First COD</button>
+            <button class="preset-chip" onclick="loadCodPreset('critical')">🔴 Fake Burner Attack</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label data-i18n="lblCustomerName">Customer Name</label>
+              <input id="codName" type="text" value="سارة خالد" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblPhone">Mobile Phone (EG / SA / AE)</label>
+              <input id="codPhone" type="text" value="01148920311" />
+            </div>
+            <div class="form-group full">
+              <label data-i18n="lblAddress">Shipping Address (Arabic or English)</label>
+              <textarea id="codAddress">طنطا شارع البحر</textarea>
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblCity">Governorate / City</label>
+              <input id="codCity" type="text" value="الغربية" />
+            </div>
+            <div class="form-group">
+              <label><span data-i18n="lblOrderTotal">Order Total</span> <span id="codCurLabel" class="slider-val">EGP</span></label>
+              <input id="codTotal" type="number" value="1890" min="1" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblPriorDelivered">Prior Delivered Orders</label>
+              <input id="codDelivered" type="number" value="0" min="0" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblPriorCanceled">Prior Canceled / RTO</label>
+              <input id="codCanceled" type="number" value="1" min="0" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblHour">Order Hour (Local 0-23)</label>
+              <input id="codHour" type="number" value="2" min="0" max="23" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblOrders24h">Orders in Last 24h</label>
+              <input id="codOrders24h" type="number" value="1" min="1" />
+            </div>
+          </div>
+
+          <button class="btn-primary" onclick="runCodScore()" data-i18n="btnRunCod">⚡ Analyze COD Fraud &amp; RTO Risk</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🎯 <span data-i18n="codResultTitle">Risk Verdict &amp; Instant Action</span></div>
+            <span id="codNormalizedPhone" class="mono" style="font-size:0.78rem;color:var(--accent-cyan)"></span>
+          </div>
+
+          <div class="gauge-hero">
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 180 180" width="170" height="170">
+                <circle cx="90" cy="90" r="74" fill="none" stroke="#1e293b" stroke-width="14" />
+                <circle id="gaugeArc" cx="90" cy="90" r="74" fill="none" stroke="#f59e0b" stroke-width="14"
+                        stroke-linecap="round" stroke-dasharray="465" stroke-dashoffset="220"
+                        transform="rotate(-90 90 90)" style="transition: stroke-dashoffset 0.55s ease, stroke 0.3s ease;" />
+              </svg>
+              <div class="gauge-center">
+                <div id="gaugeScoreVal" class="gauge-score">52</div>
+                <div id="gaugeTierLabel" class="gauge-sub">MEDIUM RISK</div>
+              </div>
+            </div>
+
+            <div>
+              <div id="codActionBadge" class="action-badge action-WHATSAPP_OTP_VERIFY">WHATSAPP_OTP_VERIFY</div>
+              <div style="font-size:0.82rem;color:var(--text-secondary)" id="codActionDesc">
+                Hold fulfillment &amp; send automated WhatsApp OTP confirmation before paying courier pickup.
+              </div>
+              <div class="mini-stats">
+                <div class="mini-stat">
+                  <div class="mini-stat-label">Est. RTO Prob.</div>
+                  <div id="codRtoProb" class="mini-stat-val text-warn">41%</div>
+                </div>
+                <div class="mini-stat">
+                  <div class="mini-stat-label">Unscreened Loss</div>
+                  <div id="codExpectedLoss" class="mini-stat-val text-bad">88 EGP</div>
+                </div>
+                <div class="mini-stat">
+                  <div class="mini-stat-label">OTP Token</div>
+                  <div id="codOtpVal" class="mini-stat-val mono text-cyan">4821</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size:0.8rem;font-weight:700;color:var(--text-secondary);margin-bottom:8px;" data-i18n="codSignalsHeader">
+            EXPLAINABLE RISK SIGNALS (EN / AR)
+          </div>
+          <div id="codSignalsList" class="signal-list"></div>
+
+          <div class="wa-phone">
+            <div class="wa-header">
+              <span>🟢 Recommended WhatsApp Action Script</span>
+              <button class="btn-copy" onclick="copyText('codWaScript')">📋 Copy</button>
+            </div>
+            <div class="wa-body">
+              <div id="codWaScript" class="wa-bubble" dir="auto"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: UNIT ECONOMICS & ROAS ================= -->
+    <section id="tab-econ" class="tab-panel">
+      <div class="workspace-grid">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🧮 <span data-i18n="econInputTitle">MENA Unit Economics &amp; ROAS Sliders</span></div>
+            <span class="mono" style="font-size:0.75rem;color:var(--text-muted)">POST /api/unit-economics</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>
+                <span>Retail Selling Price (VAT-Inclusive)</span>
+                <span class="slider-val" id="valPrice">1,490 EGP</span>
+              </label>
+              <input id="slPrice" type="range" min="100" max="6000" step="10" value="1490" oninput="runEconomics()" />
+            </div>
+
+            <div class="form-group full">
+              <label>
+                <span>Product Landed COGS</span>
+                <span class="slider-val" id="valCogs">560 EGP</span>
+              </label>
+              <input id="slCogs" type="range" min="20" max="3000" step="10" value="560" oninput="runEconomics()" />
+            </div>
+
+            <div class="form-group full">
+              <label>
+                <span>Meta / TikTok / Snap Ad CPA (Per Placed Order)</span>
+                <span class="slider-val" id="valCpa">210 EGP</span>
+              </label>
+              <input id="slCpa" type="range" min="0" max="1200" step="5" value="210" oninput="runEconomics()" />
+            </div>
+
+            <div class="form-group full">
+              <label>
+                <span>Expected COD Return Rate (RTO %)</span>
+                <span class="slider-val" id="valRto">28%</span>
+              </label>
+              <input id="slRto" type="range" min="0" max="65" step="1" value="28" oninput="runEconomics()" />
+            </div>
+
+            <div class="form-group">
+              <label>Outbound Shipping</label>
+              <input id="inShip" type="number" value="65" min="0" oninput="runEconomics()" />
+            </div>
+            <div class="form-group">
+              <label>Return Shipping</label>
+              <input id="inRetShip" type="number" value="55" min="0" oninput="runEconomics()" />
+            </div>
+            <div class="form-group">
+              <label>COD Fixed Fee</label>
+              <input id="inCodFee" type="number" value="15" min="0" oninput="runEconomics()" />
+            </div>
+            <div class="form-group">
+              <label>Monthly Orders</label>
+              <input id="inMonthlyOrders" type="number" value="1500" min="10" oninput="runEconomics()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">💹 <span data-i18n="econOutputTitle">CFO Profit Breakdown &amp; Break-Even ROAS</span></div>
+            <span id="econHealthBadge" class="action-badge action-AUTO_CONFIRM" style="margin:0">PROFITABLE_SCALE</span>
+          </div>
+
+          <div class="econ-kpi-row">
+            <div class="econ-box">
+              <div class="econ-box-label">Net Profit / Placed Order</div>
+              <div id="outNetProfit" class="econ-box-val text-good">+142 EGP</div>
+            </div>
+            <div class="econ-box">
+              <div class="econ-box-label">Net Margin % (ex-VAT)</div>
+              <div id="outNetMargin" class="econ-box-val text-cyan">15.2%</div>
+            </div>
+            <div class="econ-box">
+              <div class="econ-box-label">Break-Even ROAS</div>
+              <div id="outBeRoas" class="econ-box-val text-warn">3.42x</div>
+            </div>
+            <div class="econ-box">
+              <div class="econ-box-label">Reported vs Delivered ROAS</div>
+              <div id="outRoasPair" class="econ-box-val">7.1x / 4.5x</div>
+            </div>
+            <div class="econ-box">
+              <div class="econ-box-label">Max Safe Discount Ceiling</div>
+              <div id="outMaxDisc" class="econ-box-val text-good">6.4%</div>
+            </div>
+            <div class="econ-box">
+              <div class="econ-box-label">AI 40% RTO Cut Uplift / Mo</div>
+              <div id="outAiUplift" class="econ-box-val text-good">+92,500 EGP</div>
+            </div>
+          </div>
+
+          <!-- Cost Waterfall -->
+          <div class="chart-box">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);margin-bottom:10px;">
+              PER-ORDER REVENUE &amp; COST WATERFALL (<span id="waterfallVatLabel">14% VAT</span>)
+            </div>
+            <div id="econWaterfall"></div>
+          </div>
+
+          <!-- Return Rate Sensitivity SVG Chart -->
+          <div class="chart-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);">NET PROFIT SENSITIVITY BY COD RETURN RATE (10% → 50%)</span>
+              <span id="repriceHint" class="mono" style="font-size:0.74rem;color:var(--accent-cyan);"></span>
+            </div>
+            <svg id="rtoChartSvg" viewBox="0 0 560 155" width="100%" height="155"></svg>
+          </div>
+
+          <!-- Bundle Recommendations -->
+          <div class="bundle-grid" id="bundleCards"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: CART RECOVERY STUDIO ================= -->
+    <section id="tab-cart" class="tab-panel">
+      <div class="workspace-grid">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">💬 <span data-i18n="cartInputTitle">WhatsApp Cart Recovery &amp; Dialect Studio</span></div>
+            <span class="mono" style="font-size:0.75rem;color:var(--text-muted)">POST /api/cart-recovery</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Arabic Dialect / Language</label>
+              <select id="cartDialect" onchange="runCartRecovery()">
+                <option value="eg">🇪🇬 Egyptian Arabic (مصري طبيعي)</option>
+                <option value="gulf">🇸🇦🇦🇪 Saudi / Gulf Arabic (خليجي احترافي)</option>
+                <option value="en">🌐 MENA English</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Workflow Scenario</label>
+              <select id="cartScenario" onchange="runCartRecovery()">
+                <option value="ABANDONED_CART">🛒 Abandoned Cart (15m / 4h / 24h)</option>
+                <option value="COD_CONFIRMATION">🛡️ COD OTP + Prepaid Upgrade (0m / 2h / 12h)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Customer Name</label>
+              <input id="cartCustomer" type="text" value="أحمد الشريف" />
+            </div>
+            <div class="form-group">
+              <label>City</label>
+              <input id="cartCity" type="text" value="القاهرة" />
+            </div>
+            <div class="form-group full">
+              <label>Product Name</label>
+              <input id="cartProduct" type="text" value="قلاية هوائية ديجيتال ELARABY 7 لتر" />
+            </div>
+            <div class="form-group">
+              <label>Cart Value</label>
+              <input id="cartValue" type="number" value="1490" min="1" />
+            </div>
+            <div class="form-group">
+              <label>Product COGS</label>
+              <input id="cartCogs" type="number" value="620" min="0" />
+            </div>
+            <div class="form-group">
+              <label>Ad CPA</label>
+              <input id="cartCpa" type="number" value="220" min="0" />
+            </div>
+            <div class="form-group">
+              <label>Requested 24h Discount %</label>
+              <input id="cartReqDiscount" type="number" value="15" min="0" max="40" />
+            </div>
+          </div>
+
+          <button class="btn-primary" onclick="runCartRecovery()">🚀 Generate Margin-Safe WhatsApp Sequence</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📱 Live WhatsApp Sequence &amp; Profit Guardrail</div>
+            <span id="cartCouponBadge" class="mono" style="font-size:0.78rem;color:var(--accent-emerald)"></span>
+          </div>
+
+          <div id="cartGuardrailBanner" class="guardrail-banner"></div>
+
+          <div class="wa-phone">
+            <div class="wa-header">
+              <span id="waContactHeader">🟢 WhatsApp Business Cloud API · 3-Step Flow</span>
+              <span id="waDialectTag" class="mono" style="font-size:0.72rem;color:#8696a0">EG</span>
+            </div>
+            <div id="waStepsContainer" class="wa-body"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: CATALOG SEO & GEO ================= -->
+    <section id="tab-seo" class="tab-panel">
+      <div class="workspace-grid">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔍 Arabic Product SEO &amp; AI-Search (GEO/AEO)</div>
+            <span class="mono" style="font-size:0.75rem;color:var(--text-muted)">POST /api/catalog-seo</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Arabic Product Title</label>
+              <input id="seoTitleAr" type="text" value="قلاية هوائية ديجيتال تورنيدو 7 لتر بدون زيت" />
+            </div>
+            <div class="form-group full">
+              <label>English Product Title</label>
+              <input id="seoTitleEn" type="text" value="Tornado Digital Air Fryer 7L Oil-Free" />
+            </div>
+            <div class="form-group">
+              <label>Brand</label>
+              <input id="seoBrand" type="text" value="ELARABY Tornado" />
+            </div>
+            <div class="form-group">
+              <label>Category</label>
+              <input id="seoCategory" type="text" value="أجهزة مطبخ كهربائية" />
+            </div>
+            <div class="form-group">
+              <label>Price</label>
+              <input id="seoPrice" type="number" value="3490" min="1" />
+            </div>
+            <div class="form-group">
+              <label>Warranty (Months)</label>
+              <input id="seoWarranty" type="number" value="24" min="0" />
+            </div>
+            <div class="form-group full">
+              <label>Key Arabic Features (one per line)</label>
+              <textarea id="seoFeatures">سعة عائلية 7 لتر بقوة 1800 وات لتسوية سريعة وصحية
+شاشة تحكم ديجيتال باللمس مع 8 برامج طهي جاهزة
+سلة غير قابلة للالتصاق سهلة التنظيف وآمنة لغسالة الأطباق
+ضمان العربي الرسمي لمدة سنتين مع صيانة شاملة</textarea>
+            </div>
+          </div>
+
+          <button class="btn-primary" onclick="runCatalogSeo()">✨ Generate Arabic Copy, GEO FAQs &amp; JSON-LD</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🧬 Generated SEO/GEO Package &amp; Schema.org JSON-LD</div>
+            <span id="seoScoreBadge" class="action-badge action-AUTO_CONFIRM" style="margin:0">Readiness: 100/100</span>
+          </div>
+
+          <div class="econ-box" style="margin-bottom:12px;">
+            <div class="econ-box-label">ARABIC SEO TITLE &amp; META DESCRIPTION</div>
+            <div id="seoOutTitleAr" style="font-weight:700;color:#7dd3fc;margin-top:6px;" dir="rtl"></div>
+            <div id="seoOutMetaAr" style="font-size:0.84rem;color:var(--text-secondary);margin-top:4px;" dir="rtl"></div>
+          </div>
+
+          <div class="econ-box" style="margin-bottom:12px;">
+            <div class="econ-box-label">AI-SEARCH (GEO/AEO) CITATION SUMMARY</div>
+            <div id="seoGeoSummary" style="font-size:0.85rem;margin-top:6px;line-height:1.7;" dir="rtl"></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);">READY-TO-PASTE SCHEMA.ORG PRODUCT + FAQ JSON-LD</span>
+            <button class="btn-copy" onclick="copyText('seoJsonLdPre')">📋 Copy JSON-LD</button>
+          </div>
+          <pre id="seoJsonLdPre" class="code-block"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXECUTIVE FOOTER -->
+    <footer class="footer">
+      <div>
+        <strong>MENA E-Commerce AI War-Room</strong> — Architected by <strong>Eng. Ibrahim Elghazaly</strong>
+        (AI Solutions Lead @ ELARABY Group | Founder @ Learn AI Academy)
+      </div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+        <a href="https://tantajobs.com" target="_blank" rel="noopener">🌐 Learn AI Academy (tantajobs.com)</a>
+        <a href="https://wa.me/201098030332" target="_blank" rel="noopener">💬 WhatsApp: +20 109 803 0332</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // MENA Country Profiles & UI State (Full Parity w/ Python Backend Engines)
+    // =========================================================================
+    const PROFILES = {
+      EG: {
+        code: "EG", name_en: "Egypt", name_ar: "مصر", currency: "EGP", symbol: "ج.م",
+        vat: 0.14, vat_label: "Egypt 14% VAT", dial: "+20", dialect: "eg",
+        regex: /^(?:0020|\+?20)?0?(1[0125]\d{8})$/,
+        ship: 65, retShip: 55, codFixed: 15, codPct: 0.015, pack: 18,
+        avgOrder: 1250, highThreshold: 3500, priceMax: 6000, cogsMax: 3000, cpaMax: 1200,
+        samplePrice: 1490, sampleCogs: 560, sampleCpa: 210, sampleRto: 28, sampleOrders: 1500,
+        installments: ["ValU", "Sympl", "InstaPay"],
+        lowZones: ["cairo","giza","alexandria","maadi","new cairo","القاهره","الجيزه","الاسكندريه","المعادي","التجمع","مدينه نصر","المهندسين"],
+        medZones: ["tanta","gharbia","mansoura","dakahlia","sharqia","suez","طنطا","الغربيه","المنصوره","الدقهليه","الشرقيه","السويس","بورسعيد"],
+        highZones: ["aswan","luxor","sohag","qena","minya","assiut","matrouh","sinai","hurghada","اسوان","الاقصر","سوهاج","قنا","المنيا","اسيوط","مطروح","سيناء","الغردقه"]
+      },
+      SA: {
+        code: "SA", name_en: "Saudi Arabia", name_ar: "السعودية", currency: "SAR", symbol: "ر.س",
+        vat: 0.15, vat_label: "ZATCA 15% VAT", dial: "+966", dialect: "gulf",
+        regex: /^(?:00966|\+?966)?0?(5[03456789]\d{7})$/,
+        ship: 24, retShip: 18, codFixed: 12, codPct: 0.0, pack: 4.5,
+        avgOrder: 320, highThreshold: 900, priceMax: 2000, cogsMax: 1000, cpaMax: 400,
+        samplePrice: 389, sampleCogs: 125, sampleCpa: 58, sampleRto: 24, sampleOrders: 1200,
+        installments: ["Tamara", "Tabby", "Mada", "Apple Pay"],
+        lowZones: ["riyadh","jeddah","dammam","khobar","makkah","madinah","الرياض","جده","الدمام","الخبر","مكه","المدينه"],
+        medZones: ["qassim","buraydah","taif","abha","hail","jubail","القصيم","بريده","الطائف","ابها","حائل","الجبيل"],
+        highZones: ["jazan","jizan","najran","tabuk","jouf","sakaka","arar","baha","جازان","نجران","تبوك","الجوف","سكاكا","عرعر","الباحه","حفر الباطن"]
+      },
+      AE: {
+        code: "AE", name_en: "United Arab Emirates", name_ar: "الإمارات", currency: "AED", symbol: "د.إ",
+        vat: 0.05, vat_label: "UAE 5% FTA VAT", dial: "+971", dialect: "gulf",
+        regex: /^(?:00971|\+?971)?0?(5[024568]\d{7})$/,
+        ship: 18, retShip: 15, codFixed: 10, codPct: 0.0, pack: 4.0,
+        avgOrder: 360, highThreshold: 1100, priceMax: 2500, cogsMax: 1200, cpaMax: 500,
+        samplePrice: 420, sampleCogs: 130, sampleCpa: 65, sampleRto: 20, sampleOrders: 1000,
+        installments: ["Tabby", "Tamara", "Apple Pay"],
+        lowZones: ["dubai","abu dhabi","دبي","ابوظبي","ابو ظبي"],
+        medZones: ["sharjah","ajman","al ain","الشارقه","عجمان","العين"],
+        highZones: ["fujairah","ras al khaimah","rak","umm al quwain","hatta","الفجيره","راس الخيمه","ام القيوين","حتا"]
+      }
+    };
+
+    const I18N = {
+      en: {
+        appTitle: "MENA E-Commerce AI War-Room",
+        appSub: "Egypt, Saudi Arabia & UAE Commerce Operations OS",
+        kpiTax: "Active Market & VAT Regime",
+        kpiFlagged: "COD Orders Flagged (Batch)",
+        kpiProfit: "Benchmark Net Profit / Order",
+        kpiUplift: "AI COD-Defense Monthly Uplift",
+        tabCod: "COD Fraud & RTO Shield",
+        tabEcon: "ROAS, VAT & Margin Engine",
+        tabCart: "WhatsApp Recovery Studio",
+        tabSeo: "Arabic SEO & GEO Schema",
+        codInputTitle: "Live Order Risk Simulator",
+        codResultTitle: "Risk Verdict & Instant Action",
+        btnRunCod: "⚡ Analyze COD Fraud & RTO Risk",
+        econInputTitle: "MENA Unit Economics & ROAS Sliders",
+        econOutputTitle: "CFO Profit Breakdown & Break-Even ROAS",
+        cartInputTitle: "WhatsApp Cart Recovery & Dialect Studio",
+        codSignalsHeader: "EXPLAINABLE RISK SIGNALS (EN / AR)"
+      },
+      ar: {
+        appTitle: "غرفة عمليات التجارة الإلكترونية بالذكاء الاصطناعي (MENA)",
+        appSub: "نظام تشغيل متكامل لمتاجر مصر والسعودية والإمارات",
+        kpiTax: "السوق النشط ونظام الضريبة",
+        kpiFlagged: "نسبة طلبات COD المُفلترة",
+        kpiProfit: "صافي الربح المرجعي / طلب",
+        kpiUplift: "الزيادة الشهرية بفضل حماية COD",
+        tabCod: "درع كشف مرتجعات COD",
+        tabEcon: "حاسبة الأرباح والضريبة و ROAS",
+        tabCart: "استوديو استرداد السلات واتساب",
+        tabSeo: "تحسين SEO وذكاء البحث GEO",
+        codInputTitle: "محاكي تقييم مخاطر الطلبات المباشر",
+        codResultTitle: "قرار الذكاء الاصطناعي والإجراء الفوري",
+        btnRunCod: "⚡ فحص مخاطر الطلب والمرتجع الآن",
+        econInputTitle: "مدخلات اقتصاديات الوحدة وحملات الإعلانات",
+        econOutputTitle: "تحليل صافي الربح ونقطة تعادل ROAS",
+        cartInputTitle: "استوديو رسائل واتساب (مصري / خليجي)",
+        codSignalsHeader: "إشارات التقييم المفسّرة (عربي / إنجليزي)"
+      }
+    };
+
+    const state = { country: "EG", lang: "en", liveApi: false };
+
+    function normDigits(s) {
+      return String(s || "").replace(/[٠-٩]/g, d => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]);
+    }
+    function normAr(s) {
+      return normDigits(s).trim().toLowerCase()
+        .replace(/[\u0617-\u061A\u064B-\u0652\u0670\u0640]/g, "")
+        .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ");
+    }
+    function fmtMoney(val, c = state.country) {
+      const p = PROFILES[c];
+      const sign = val < 0 ? "-" : "";
+      return `${sign}${Math.abs(val).toLocaleString("en-US", { maximumFractionDigits: 1 })} ${p.currency}`;
+    }
+
+    async function apiFetch(path, options = {}) {
+      if (!state.liveApi) return null;
+      try {
+        const res = await fetch(path, {
+          headers: { "Content-Type": "application/json" },
+          ...options
+        });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch {
+        return null;
+      }
+    }
+
+    async function detectBackend() {
+      if (window.location.protocol === "file:") {
+        setModeBadge(false);
+        return;
+      }
+      try {
+        const res = await fetch("/api/health");
+        if (res.ok) {
+          state.liveApi = true;
+          setModeBadge(true);
+          return;
+        }
+      } catch {}
+      setModeBadge(false);
+    }
+
+    function setModeBadge(isLive) {
+      const badge = document.getElementById("modeBadge");
+      const text = document.getElementById("modeBadgeText");
+      if (isLive) {
+        badge.classList.remove("standalone");
+        text.textContent = "LIVE PYTHON API ENGINE";
+      } else {
+        badge.classList.add("standalone");
+        text.textContent = "STANDALONE BROWSER ENGINE";
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tab}`));
+    }
+
+    function setLang(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (I18N[lang][key]) el.textContent = I18N[lang][key];
+      });
+    }
+
+    async function setCountry(code) {
+      state.country = code;
+      const p = PROFILES[code];
+      document.querySelectorAll("[data-country]").forEach(b => b.classList.toggle("active", b.dataset.country === code));
+      document.getElementById("codCurLabel").textContent = p.currency;
+
+      // Update sliders bounds & sensible defaults for selected currency
+      const slPrice = document.getElementById("slPrice");
+      const slCogs = document.getElementById("slCogs");
+      const slCpa = document.getElementById("slCpa");
+      slPrice.max = p.priceMax; slPrice.value = p.samplePrice;
+      slCogs.max = p.cogsMax; slCogs.value = p.sampleCogs;
+      slCpa.max = p.cpaMax; slCpa.value = p.sampleCpa;
+      document.getElementById("slRto").value = p.sampleRto;
+      document.getElementById("inShip").value = p.ship;
+      document.getElementById("inRetShip").value = p.retShip;
+      document.getElementById("inCodFee").value = p.codFixed;
+      document.getElementById("inMonthlyOrders").value = p.sampleOrders;
+
+      // Update Cart Studio defaults
+      document.getElementById("cartDialect").value = p.dialect;
+      document.getElementById("cartValue").value = p.samplePrice;
+      document.getElementById("cartCogs").value = p.sampleCogs;
+      document.getElementById("cartCpa").value = p.sampleCpa;
+      document.getElementById("cartCity").value = code === "EG" ? "القاهرة" : code === "SA" ? "الرياض" : "دبي";
+      document.getElementById("seoPrice").value = p.samplePrice;
+
+      loadCodPreset("medium", false);
+      await refreshDashboardKpis();
+      await Promise.all([runCodScore(), runEconomics(), runCartRecovery(), runCatalogSeo()]);
+    }
+
+    async function refreshDashboardKpis() {
+      const p = PROFILES[state.country];
+      const live = await apiFetch(`/api/dashboard-summary?country=${state.country}`);
+      if (live) {
+        document.getElementById("kpiMarketVal").textContent = `${live.country_name_en} · ${live.currency}`;
+        document.getElementById("kpiMarketSub").textContent = `${live.vat_label_en} · Live Telemetry`;
+        document.getElementById("kpiFlaggedVal").textContent = `${live.cod_defense_kpis.flagged_for_intervention_pct}%`;
+        document.getElementById("kpiFlaggedSub").textContent = `Avg Risk Score: ${live.cod_defense_kpis.average_risk_score} / 100 (${live.cod_defense_kpis.orders_evaluated} orders)`;
+        const np = live.benchmark_unit_economics.net_profit_per_placed_order;
+        document.getElementById("kpiProfitVal").textContent = `${np >= 0 ? "+" : ""}${fmtMoney(np)}`;
+        document.getElementById("kpiProfitSub").textContent = `Break-Even ROAS: ${live.benchmark_unit_economics.break_even_roas || "N/A"}x · Net Margin ${live.benchmark_unit_economics.net_margin_pct}%`;
+        document.getElementById("kpiUpliftVal").textContent = `+${fmtMoney(live.benchmark_unit_economics.monthly_profit_uplift_with_ai)}`;
+        document.getElementById("kpiUpliftSub").textContent = `40% RTO reduction on ${p.sampleOrders.toLocaleString()} orders/mo`;
+        return;
+      }
+      // Standalone parity KPI calculation
+      const econ = computeEconomicsLocal({
+        country: state.country, selling_price: p.samplePrice, cogs: p.sampleCogs,
+        ad_cpa: p.sampleCpa, expected_return_rate: p.sampleRto / 100, monthly_orders: p.sampleOrders
+      });
+      document.getElementById("kpiMarketVal").textContent = `${p.name_en} · ${p.currency}`;
+      document.getElementById("kpiMarketSub").textContent = `${p.vat_label} · Offline Parity`;
+      document.getElementById("kpiFlaggedVal").textContent = "75.0%";
+      document.getElementById("kpiFlaggedSub").textContent = "Real-time COD Risk Screening Active";
+      const np = econ.unit_economics.net_profit_per_placed_order;
+      document.getElementById("kpiProfitVal").textContent = `${np >= 0 ? "+" : ""}${fmtMoney(np)}`;
+      document.getElementById("kpiProfitSub").textContent = `Break-Even ROAS: ${econ.unit_economics.break_even_roas || "N/A"}x · Net Margin ${econ.unit_economics.net_margin_pct}%`;
+      document.getElementById("kpiUpliftVal").textContent = `+${fmtMoney(econ.monthly_projection.monthly_profit_uplift_with_ai)}`;
+      document.getElementById("kpiUpliftSub").textContent = `40% RTO reduction on ${p.sampleOrders.toLocaleString()} orders/mo`;
+    }
+
+    // =========================================================================
+    // TAB 1: COD FRAUD SCORER (LIVE API + PARITY FALLBACK)
+    // =========================================================================
+    function loadCodPreset(tier, runNow = true) {
+      const c = state.country;
+      const presets = {
+        EG: {
+          safe: { name: "أحمد محمود حسن", phone: "+201023489120", addr: "14 شارع التسعين الشمالي التجمع الخامس عمارة 8 شقة 12", city: "القاهرة", total: 1450, del: 4, can: 0, hr: 15, o24: 1 },
+          medium: { name: "سارة خالد", phone: "01148920311", addr: "طنطا شارع البحر", city: "الغربية", total: 1890, del: 0, can: 1, hr: 2, o24: 1 },
+          high: { name: "نورهان طارق", phone: "01228765439", addr: "سوهاج ميدان العارف", city: "سوهاج", total: 4800, del: 0, can: 1, hr: 3, o24: 2 },
+          critical: { name: "test عميل", phone: "01000000001", addr: "اسوان", city: "أسوان", total: 5600, del: 0, can: 3, hr: 3, o24: 4 }
+        },
+        SA: {
+          safe: { name: "عبدالله فهد العتيبي", phone: "+966554328910", addr: "حي الياسمين شارع أنس بن مالك فيلا 18 RRRD2929", city: "الرياض", total: 349, del: 5, can: 0, hr: 19, o24: 1 },
+          medium: { name: "نورة السبيعي", phone: "0542198374", addr: "بريدة حي الصفراء", city: "القصيم", total: 490, del: 0, can: 1, hr: 2, o24: 1 },
+          high: { name: "فيصل الشمري", phone: "0508823419", addr: "حي النهضة تبوك", city: "تبوك", total: 1450, del: 0, can: 1, hr: 3, o24: 2 },
+          critical: { name: "تجربة 123", phone: "0555555555", addr: "جازان", city: "جازان", total: 1850, del: 0, can: 2, hr: 4, o24: 3 }
+        },
+        AE: {
+          safe: { name: "Rashid Al Maktoum", phone: "+971507843912", addr: "Dubai Marina, Marina Gate Tower 2, Apt 2104, 12345 67890", city: "Dubai", total: 420, del: 3, can: 0, hr: 16, o24: 1 },
+          medium: { name: "Mariam Al Suwaidi", phone: "0529481723", addr: "Al Majaz Sharjah", city: "Sharjah", total: 590, del: 0, can: 1, hr: 2, o24: 1 },
+          high: { name: "Omar Al Zaabi", phone: "0553829104", addr: "Fujairah Center", city: "Fujairah", total: 1650, del: 0, can: 1, hr: 3, o24: 2 },
+          critical: { name: "xxxx", phone: "0501234567", addr: "Fujairah", city: "Fujairah", total: 2400, del: 0, can: 3, hr: 3, o24: 4 }
+        }
+      };
+      const item = presets[c][tier];
+      document.getElementById("codName").value = item.name;
+      document.getElementById("codPhone").value = item.phone;
+      document.getElementById("codAddress").value = item.addr;
+      document.getElementById("codCity").value = item.city;
+      document.getElementById("codTotal").value = item.total;
+      document.getElementById("codDelivered").value = item.del;
+      document.getElementById("codCanceled").value = item.can;
+      document.getElementById("codHour").value = item.hr;
+      document.getElementById("codOrders24h").value = item.o24;
+      if (runNow) runCodScore();
+    }
+
+    function scoreCodLocal(payload) {
+      const p = PROFILES[payload.country];
+      const signals = [];
+      const digits = normDigits(payload.phone).replace(/[^\d+]/g, "");
+      const m = digits.match(p.regex);
+      let normPhone = null;
+
+      if (!digits) {
+        signals.push({ points: 28, severity: "critical", reason_en: "Customer phone number is missing.", reason_ar: "رقم هاتف العميل مفقود." });
+      } else if (!m) {
+        signals.push({ points: 24, severity: "high", reason_en: `Invalid ${p.name_en} mobile pattern (${p.dial}).`, reason_ar: `رقم الموبايل غير مطابق لصيغة ${p.name_ar}.` });
+      } else {
+        const sub = m[1];
+        normPhone = `${p.dial}${sub}`;
+        const tail = p.code === "EG" ? sub.slice(2) : sub.slice(1);
+        const uniq = new Set(tail.split("")).size;
+        const seq = ["012345","123456","234567","345678","456789","987654"].some(s => sub.includes(s));
+        if (uniq <= 2 || /(\d)\1{4,}/.test(sub) || seq) {
+          signals.push({ points: 26, severity: "critical", reason_en: "Synthetic/repeated/sequential burner phone pattern.", reason_ar: "رقم الهاتف يحتوي على أرقام مكررة أو متسلسلة وهمية." });
+        }
+      }
+
+      const tot = payload.prior_delivered + payload.prior_canceled_or_rto;
+      if (payload.prior_canceled_or_rto >= 2 && tot > 0 && payload.prior_canceled_or_rto / tot >= 0.5) {
+        signals.push({ points: 26, severity: "critical", reason_en: `Repeat RTO history (${payload.prior_canceled_or_rto}/${tot} failed).`, reason_ar: `سجل مرتجعات متكرر (${payload.prior_canceled_or_rto} من ${tot}).` });
+      } else if (payload.prior_canceled_or_rto === 1 && payload.prior_delivered === 0) {
+        signals.push({ points: 15, severity: "high", reason_en: "Prior order canceled/returned with zero delivered.", reason_ar: "الطلب السابق مرتجع بدون أي استلام ناجح." });
+      } else if (payload.prior_delivered >= 2 && payload.prior_canceled_or_rto === 0) {
+        signals.push({ points: -14, severity: "positive", reason_en: `Trusted repeat buyer (${payload.prior_delivered} delivered, 0 returns).`, reason_ar: `عميل موثوق ومكرر (${payload.prior_delivered} طلبات مستلمة بنجاح).` });
+      }
+
+      if (payload.recent_orders_24h >= 3) {
+        signals.push({ points: 16, severity: "high", reason_en: `Velocity spike: ${payload.recent_orders_24h} orders in 24h.`, reason_ar: `نشاط طلبات غير طبيعي (${payload.recent_orders_24h} طلبات في 24 ساعة).` });
+      } else if (payload.recent_orders_24h === 2) {
+        signals.push({ points: 7, severity: "medium", reason_en: "2 orders in 24h — check for accidental duplicate.", reason_ar: "طلبان خلال 24 ساعة — تأكد من عدم التكرار." });
+      }
+
+      const addrNorm = normAr(payload.address);
+      const hasSaudi = p.code === "SA" && /\b[a-z]{4}\d{4}\b/i.test(payload.address);
+      const hasMakani = p.code === "AE" && /\b\d{5}\s?\d{5}\b/.test(normDigits(payload.address));
+      if (hasSaudi) signals.push({ points: -5, severity: "positive", reason_en: "Saudi National Short Address verified.", reason_ar: "تم رصد رمز العنوان الوطني السعودي بنجاح." });
+      if (hasMakani) signals.push({ points: -5, severity: "positive", reason_en: "Dubai 10-digit Makani address verified.", reason_ar: "تم رصد رمز مكاني الجغرافي بنجاح." });
+
+      const words = addrNorm.split(/[\s,،/\-]+/).filter(Boolean);
+      const hasDetail = /(شارع|عماره|برج|فيلا|شقه|دور|حي|بجوار|street|road|tower|villa|apt|floor|\d+)/.test(addrNorm);
+      if (!addrNorm || /(test|asdf|xxxx|تجربه|تست)/.test(addrNorm)) {
+        signals.push({ points: 22, severity: "critical", reason_en: "Address is empty or test gibberish.", reason_ar: "العنوان فارغ أو تجريبي غير صالح." });
+      } else if ((addrNorm.length < 12 || words.length < 3) && !hasSaudi && !hasMakani) {
+        signals.push({ points: 18, severity: "high", reason_en: "Address too short/vague for courier delivery.", reason_ar: "العنوان قصير جداً وينقصه تفاصيل الشارع والعمارة." });
+      } else if (!hasDetail && !hasSaudi && !hasMakani) {
+        signals.push({ points: 11, severity: "medium", reason_en: "Missing building/street/landmark details.", reason_ar: "ينقص العنوان رقم المبنى أو الشارع أو علامة مميزة." });
+      }
+
+      const geoTarget = normAr(`${payload.city_or_governorate} ${payload.address}`);
+      if (p.highZones.some(z => geoTarget.includes(z))) {
+        signals.push({ points: 15, severity: "high", reason_en: `High-RTO remote corridor (${payload.city_or_governorate}).`, reason_ar: `منطقة ذات مرتجعات COD مرتفعة تاريخياً (${payload.city_or_governorate}).` });
+      } else if (p.medZones.some(z => geoTarget.includes(z))) {
+        signals.push({ points: 7, severity: "low", reason_en: `Moderate-RTO secondary city (${payload.city_or_governorate}).`, reason_ar: `مدينة ذات معدل مرتجعات متوسط (${payload.city_or_governorate}).` });
+      } else if (!p.lowZones.some(z => geoTarget.includes(z))) {
+        signals.push({ points: 8, severity: "medium", reason_en: "Unverified city/hub coverage.", reason_ar: "مدينة غير مطابقة لمراكز الشحن الرئيسية." });
+      }
+
+      const nameNorm = normAr(payload.customer_name);
+      if (!nameNorm || nameNorm.length < 3 || /(test|xxxx|تجربه|تست)/.test(nameNorm)) {
+        signals.push({ points: 10, severity: "medium", reason_en: "Suspicious or test customer name.", reason_ar: "اسم العميل غير مكتمل أو يبدو تجريبياً." });
+      }
+
+      if (payload.prior_delivered === 0 && payload.order_total >= p.highThreshold * 1.5) {
+        signals.push({ points: 16, severity: "high", reason_en: `Extreme high-value first COD (${fmtMoney(payload.order_total)}).`, reason_ar: `قيمة طلب مرتفعة جداً لعميل جديد (${fmtMoney(payload.order_total)}).` });
+      } else if (payload.prior_delivered === 0 && payload.order_total >= p.highThreshold) {
+        signals.push({ points: 10, severity: "medium", reason_en: `Above-threshold first COD (${fmtMoney(payload.order_total)}).`, reason_ar: `قيمة طلب أعلى من الحد الآمن لعميل جديد.` });
+      }
+
+      if (payload.order_hour_local >= 1 && payload.order_hour_local <= 5) {
+        signals.push({ points: payload.prior_delivered === 0 ? 10 : 7, severity: "medium", reason_en: `Late-night impulse window (${String(payload.order_hour_local).padStart(2, "0")}:00 local).`, reason_ar: `طلب في ساعات الفجر المتأخرة (${String(payload.order_hour_local).padStart(2, "0")}:00).` });
+      }
+
+      const score = Math.max(0, Math.min(100, signals.reduce((a, b) => a + b.points, 0)));
+      let tier = "LOW", action = "AUTO_CONFIRM";
+      if (score >= 80) { tier = "CRITICAL"; action = "MANUAL_REVIEW"; }
+      else if (score >= 60) { tier = "HIGH"; action = "PREPAID_REQUIRED"; }
+      else if (score >= 30) { tier = "MEDIUM"; action = "WHATSAPP_OTP_VERIFY"; }
+
+      const rtoProb = Math.min(0.88, Math.max(0.08, 0.08 + Math.pow(score / 100, 1.35) * 0.80));
+      const expectedLoss = rtoProb * (p.ship + p.retShip + p.pack + payload.order_total * 0.04);
+      const otp = String(1000 + ((payload.order_total * 17 + score * 31) % 8999));
+
+      const firstName = (payload.customer_name || "العميل الكريم").split(" ")[0];
+      const waScript = p.dialect === "eg"
+        ? `أهلاً يا ${firstName} 👋 شكراً لطلبك بقيمة *${payload.order_total.toLocaleString()} ${p.symbol}* (${payload.city_or_governorate}).\nلتجهيز الشحن فوراً ومنع أي تأخير، رد برقم *1* أو بكود التأكيد *${otp}* ✅`
+        : `حياك الله أستاذ/ة ${firstName} 👋 نشكرك على طلبك بقيمة *${payload.order_total.toLocaleString()} ${p.symbol}* (${payload.city_or_governorate}).\nلتسريع تسليم الشحنة للمندوب، يرجى الرد برقم *1* أو برمز التأكيد *${otp}* ✅`;
+
+      return {
+        normalized_phone: normPhone, risk_score: score, risk_tier: tier,
+        recommended_action: action, estimated_rto_probability: rtoProb,
+        expected_rto_loss_unscreened: Number(expectedLoss.toFixed(1)),
+        verification_otp: otp, signals, recommended_whatsapp_script: waScript
+      };
+    }
+
+    async function runCodScore() {
+      const payload = {
+        order_id: `WR-${Math.floor(1000 + Math.random() * 9000)}`,
+        country: state.country,
+        customer_name: document.getElementById("codName").value,
+        phone: document.getElementById("codPhone").value,
+        address: document.getElementById("codAddress").value,
+        city_or_governorate: document.getElementById("codCity").value,
+        order_total: Number(document.getElementById("codTotal").value) || 0,
+        prior_delivered: Number(document.getElementById("codDelivered").value) || 0,
+        prior_canceled_or_rto: Number(document.getElementById("codCanceled").value) || 0,
+        order_hour_local: Number(document.getElementById("codHour").value) || 12,
+        recent_orders_24h: Number(document.getElementById("codOrders24h").value) || 1,
+        payment_method: "COD"
+      };
+
+      const data = (await apiFetch("/api/score-cod", { method: "POST", body: JSON.stringify(payload) })) || scoreCodLocal(payload);
+
+      // Animate radial gauge
+      const circumference = 2 * Math.PI * 74;
+      const offset = circumference * (1 - data.risk_score / 100);
+      const arc = document.getElementById("gaugeArc");
+      const color = data.risk_score >= 80 ? "#ef4444" : data.risk_score >= 60 ? "#f97316" : data.risk_score >= 30 ? "#f59e0b" : "#10b981";
+      arc.style.strokeDasharray = circumference;
+      arc.style.strokeDashoffset = offset;
+      arc.style.stroke = color;
+
+      document.getElementById("gaugeScoreVal").textContent = data.risk_score;
+      document.getElementById("gaugeScoreVal").style.color = color;
+      document.getElementById("gaugeTierLabel").textContent = `${data.risk_tier} RISK`;
+      document.getElementById("codNormalizedPhone").textContent = data.normalized_phone || "Invalid / Unverified Phone";
+
+      const badge = document.getElementById("codActionBadge");
+      badge.className = `action-badge action-${data.recommended_action}`;
+      badge.textContent = data.recommended_action;
+
+      const actionHints = {
+        AUTO_CONFIRM: "Safe order — dispatch directly to Aramex / Bosta / SMSA without friction.",
+        WHATSAPP_OTP_VERIFY: "Hold label printing — auto-send Arabic WhatsApp OTP + location pin confirmation.",
+        PREPAID_REQUIRED: "High RTO risk — request shipping deposit or prepaid conversion via Mada / InstaPay / Card.",
+        MANUAL_REVIEW: "Critical fake-order / velocity risk — quarantine & escalate to Fraud Operations."
+      };
+      document.getElementById("codActionDesc").textContent = actionHints[data.recommended_action] || "";
+      document.getElementById("codRtoProb").textContent = `${Math.round(data.estimated_rto_probability * 100)}%`;
+      document.getElementById("codExpectedLoss").textContent = fmtMoney(data.expected_rto_loss_unscreened);
+      document.getElementById("codOtpVal").textContent = data.verification_otp;
+
+      const list = document.getElementById("codSignalsList");
+      list.innerHTML = "";
+      if (!data.signals.length) {
+        list.innerHTML = `<div class="signal-item positive"><div>Clean order profile — zero fraud or address red flags detected.</div><span class="signal-pts">0 pts</span></div>`;
+      } else {
+        data.signals.forEach(s => {
+          const ptsLabel = s.points > 0 ? `+${s.points} pts` : `${s.points} pts`;
+          list.innerHTML += `
+            <div class="signal-item ${s.severity}">
+              <div>
+                <div style="font-weight:600;">${s.reason_en}</div>
+                <div style="color:var(--text-secondary);font-size:0.8rem;margin-top:2px;" dir="rtl">${s.reason_ar}</div>
+              </div>
+              <span class="signal-pts">${ptsLabel}</span>
+            </div>`;
+        });
+      }
+      document.getElementById("codWaScript").textContent = data.recommended_whatsapp_script || "";
+    }
+
+    // =========================================================================
+    // TAB 2: MULTI-CURRENCY UNIT ECONOMICS & ROAS ENGINE
+    // =========================================================================
+    function computeCoreEconLocal(inp, p, discOverride = 0, units = 1) {
+      const r = Math.min(0.9, Math.max(0, inp.expected_return_rate));
+      const d = 1 - r;
+      const gross = inp.selling_price * units * (1 - discOverride / 100);
+      const netDel = gross / (1 + p.vat);
+      const vatDel = gross - netDel;
+      const expNetRev = d * netDel;
+      const unitCogs = inp.cogs * units;
+      const expCogs = d * unitCogs + r * unitCogs * 0.05;
+      const ship = inp.shipping_cost ?? p.ship;
+      const retShip = inp.return_shipping_cost ?? p.retShip;
+      const pack = p.pack * (1 + 0.25 * (units - 1));
+      const expShip = ship + r * retShip;
+      const codFixed = inp.cod_fee_fixed ?? p.codFixed;
+      const expCod = d * (codFixed + gross * p.codPct);
+      const cm2 = expNetRev - expCogs - pack - expShip - expCod;
+      const netProfit = cm2 - inp.ad_cpa;
+      const netMargin = expNetRev > 0 ? (netProfit / expNetRev) * 100 : -100;
+      const repRoas = inp.ad_cpa > 0 ? gross / inp.ad_cpa : null;
+      const delRoas = inp.ad_cpa > 0 ? expNetRev / inp.ad_cpa : null;
+      const beRoas = cm2 > 0 ? gross / cm2 : null;
+      return {
+        effective_gross_price: Number(gross.toFixed(2)),
+        expected_net_revenue_ex_vat: Number(expNetRev.toFixed(2)),
+        expected_vat_payable: Number((d * vatDel).toFixed(2)),
+        expected_cogs: Number(expCogs.toFixed(2)),
+        expected_shipping_total: Number(expShip.toFixed(2)),
+        expected_payment_cod_fee: Number(expCod.toFixed(2)),
+        packaging_cost_used: Number(pack.toFixed(2)),
+        contribution_before_ads: Number(cm2.toFixed(2)),
+        ad_cpa: inp.ad_cpa,
+        net_profit_per_placed_order: Number(netProfit.toFixed(2)),
+        net_margin_pct: Number(netMargin.toFixed(1)),
+        reported_platform_roas: repRoas ? Number(repRoas.toFixed(2)) : null,
+        realized_delivered_roas: delRoas ? Number(delRoas.toFixed(2)) : null,
+        break_even_roas: beRoas ? Number(beRoas.toFixed(2)) : null,
+        max_affordable_cpa: Number(Math.max(0, cm2).toFixed(2))
+      };
+    }
+
+    function computeEconomicsLocal(inp) {
+      const p = PROFILES[inp.country];
+      const m = computeCoreEconLocal(inp, p, 0, 1);
+
+      let lo = 0, hi = 50;
+      if (m.net_margin_pct < 8.0) { lo = 0; }
+      else {
+        for (let i = 0; i < 24; i++) {
+          const mid = (lo + hi) / 2;
+          const test = computeCoreEconLocal(inp, p, mid, 1);
+          if (test.net_margin_pct >= 8.0 && test.net_profit_per_placed_order >= 0) lo = mid; else hi = mid;
+        }
+      }
+      const maxSafeDisc = Number(lo.toFixed(1));
+
+      const defRto = Math.max(0.06, inp.expected_return_rate * 0.6);
+      const mDef = computeCoreEconLocal({ ...inp, expected_return_rate: defRto }, p, 0, 1);
+      const uplift = Number(((mDef.net_profit_per_placed_order - m.net_profit_per_placed_order) * inp.monthly_orders).toFixed(2));
+
+      const curve = [10,15,20,25,30,35,40,50].map(pct => {
+        const cm = computeCoreEconLocal({ ...inp, expected_return_rate: pct / 100 }, p, 0, 1);
+        return { return_rate_pct: pct, net_profit_per_order: cm.net_profit_per_placed_order };
+      });
+
+      const bundles = [
+        { label_en: "2-Unit Duo Bundle (10% Off)", units: 2, disc: 10 },
+        { label_en: "3-Unit VIP Bundle (15% Off)", units: 3, disc: 15 }
+      ].map(b => {
+        const bm = computeCoreEconLocal(inp, p, b.disc, b.units);
+        return {
+          label_en: b.label_en, bundle_price: bm.effective_gross_price,
+          net_profit_per_placed_order: bm.net_profit_per_placed_order,
+          net_margin_pct: bm.net_margin_pct, break_even_roas: bm.break_even_roas
+        };
+      });
+
+      const status = m.contribution_before_ads <= 0 ? "STRUCTURAL_LOSS"
+        : m.net_profit_per_placed_order < 0 ? "UNPROFITABLE_STOP_ADS"
+        : m.net_margin_pct < 12 ? "THIN_MARGIN_OPTIMIZE" : "PROFITABLE_SCALE";
+
+      // Approximate recommended price for 20% margin
+      const d = 1 - inp.expected_return_rate;
+      const revFactor = 1 / (1 + p.vat);
+      const fixed = (d * inp.cogs + inp.expected_return_rate * inp.cogs * 0.05) + p.pack + (inp.shipping_cost ?? p.ship) + inp.expected_return_rate * (inp.return_shipping_cost ?? p.retShip) + d * (inp.cod_fee_fixed ?? p.codFixed) + inp.ad_cpa;
+      const denom = 0.80 * d * revFactor - d * p.codPct;
+      const recPrice = denom > 0.01 ? Number((fixed / denom).toFixed(0)) : null;
+
+      return {
+        vat_label_en: p.vat_label,
+        unit_economics: m,
+        guardrails: { max_safe_discount_pct: maxSafeDisc },
+        pricing_optimization: { recommended_selling_price: recPrice, bundles },
+        monthly_projection: { monthly_profit_uplift_with_ai: uplift },
+        rto_sensitivity_curve: curve,
+        health_status: status
+      };
+    }
+
+    async function runEconomics() {
+      const p = PROFILES[state.country];
+      const payload = {
+        country: state.country,
+        selling_price: Number(document.getElementById("slPrice").value),
+        cogs: Number(document.getElementById("slCogs").value),
+        ad_cpa: Number(document.getElementById("slCpa").value),
+        expected_return_rate: Number(document.getElementById("slRto").value) / 100,
+        shipping_cost: Number(document.getElementById("inShip").value),
+        return_shipping_cost: Number(document.getElementById("inRetShip").value),
+        cod_fee_fixed: Number(document.getElementById("inCodFee").value),
+        monthly_orders: Number(document.getElementById("inMonthlyOrders").value) || 1000
+      };
+
+      document.getElementById("valPrice").textContent = fmtMoney(payload.selling_price);
+      document.getElementById("valCogs").textContent = fmtMoney(payload.cogs);
+      document.getElementById("valCpa").textContent = fmtMoney(payload.ad_cpa);
+      document.getElementById("valRto").textContent = `${Math.round(payload.expected_return_rate * 100)}%`;
+
+      const res = (await apiFetch("/api/unit-economics", { method: "POST", body: JSON.stringify(payload) })) || computeEconomicsLocal(payload);
+      const m = res.unit_economics;
+
+      const npEl = document.getElementById("outNetProfit");
+      npEl.textContent = `${m.net_profit_per_placed_order >= 0 ? "+" : ""}${fmtMoney(m.net_profit_per_placed_order)}`;
+      npEl.className = `econ-box-val ${m.net_profit_per_placed_order >= 0 ? "text-good" : "text-bad"}`;
+
+      const nmEl = document.getElementById("outNetMargin");
+      nmEl.textContent = `${m.net_margin_pct}%`;
+      nmEl.className = `econ-box-val ${m.net_margin_pct >= 12 ? "text-good" : m.net_margin_pct >= 0 ? "text-warn" : "text-bad"}`;
+
+      document.getElementById("outBeRoas").textContent = m.break_even_roas ? `${m.break_even_roas}x` : "UNPROFITABLE";
+      document.getElementById("outRoasPair").textContent = `${m.reported_platform_roas || "∞"}x / ${m.realized_delivered_roas || "∞"}x`;
+      document.getElementById("outMaxDisc").textContent = `${res.guardrails.max_safe_discount_pct}%`;
+      document.getElementById("outAiUplift").textContent = `+${fmtMoney(res.monthly_projection.monthly_profit_uplift_with_ai)}`;
+      document.getElementById("waterfallVatLabel").textContent = res.vat_label_en;
+
+      const hb = document.getElementById("econHealthBadge");
+      hb.textContent = res.health_status;
+      hb.className = `action-badge ${res.health_status === "PROFITABLE_SCALE" ? "action-AUTO_CONFIRM" : res.health_status === "THIN_MARGIN_OPTIMIZE" ? "action-WHATSAPP_OTP_VERIFY" : "action-MANUAL_REVIEW"}`;
+
+      const recP = res.pricing_optimization.recommended_selling_price;
+      document.getElementById("repriceHint").textContent = recP ? `20% Margin Target Price: ${fmtMoney(recP)}` : "";
+
+      // Render Cost Waterfall Bars
+      const maxRef = Math.max(1, payload.selling_price);
+      const rows = [
+        { label: "Expected Net Rev", val: m.expected_net_revenue_ex_vat, color: "#38bdf8" },
+        { label: "VAT Payable", val: m.expected_vat_payable, color: "#8b5cf6" },
+        { label: "Expected COGS", val: m.expected_cogs, color: "#f59e0b" },
+        { label: "Ship + RTO + COD", val: m.expected_shipping_total + m.expected_payment_cod_fee + m.packaging_cost_used, color: "#fb7185" },
+        { label: "Ad CPA Spend", val: m.ad_cpa, color: "#ef4444" },
+        { label: "Net Profit / Order", val: m.net_profit_per_placed_order, color: m.net_profit_per_placed_order >= 0 ? "#10b981" : "#ef4444" }
+      ];
+      document.getElementById("econWaterfall").innerHTML = rows.map(r => {
+        const w = Math.min(100, Math.max(3, (Math.abs(r.val) / maxRef) * 100));
+        return `<div class="waterfall-row">
+          <span style="color:var(--text-secondary)">${r.label}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${r.color}"></div></div>
+          <span class="mono" style="text-align:right;font-weight:700;color:${r.val < 0 ? '#f87171' : '#f8fafc'}">${r.val.toFixed(0)} ${p.currency}</span>
+        </div>`;
+      }).join("");
+
+      // Render SVG Sensitivity Line Chart
+      renderSensitivityChart(res.rto_sensitivity_curve, Math.round(payload.expected_return_rate * 100));
+
+      // Render Bundles
+      document.getElementById("bundleCards").innerHTML = res.pricing_optimization.bundles.map(b => `
+        <div class="bundle-card">
+          <div style="font-weight:700;color:#6ee7b7;margin-bottom:4px;">📦 ${b.label_en}</div>
+          <div style="color:var(--text-secondary)">Price: <strong>${fmtMoney(b.bundle_price)}</strong> · Break-Even ROAS: <strong>${b.break_even_roas || "N/A"}x</strong></div>
+          <div style="margin-top:4px;font-size:0.95rem;font-weight:800;color:${b.net_profit_per_placed_order >= 0 ? '#34d399' : '#f87171'}">
+            Net Profit: ${b.net_profit_per_placed_order >= 0 ? "+" : ""}${fmtMoney(b.net_profit_per_placed_order)} (${b.net_margin_pct}%)
+          </div>
+        </div>`).join("");
+    }
+
+    function renderSensitivityChart(curve, activeRto) {
+      const svg = document.getElementById("rtoChartSvg");
+      const W = 560, H = 155, padL = 44, padR = 16, padT = 16, padB = 28;
+      const vals = curve.map(c => c.net_profit_per_order);
+      const minV = Math.min(0, ...vals) * 1.15;
+      const maxV = Math.max(10, ...vals) * 1.15;
+      const x = i => padL + (i / (curve.length - 1)) * (W - padL - padR);
+      const y = v => padT + ((maxV - v) / (maxV - minV || 1)) * (H - padT - padB);
+
+      const zeroY = y(0);
+      const pts = curve.map((c, i) => `${x(i).toFixed(1)},${y(c.net_profit_per_order).toFixed(1)}`).join(" ");
+      const areaPts = `${x(0)},${zeroY} ${pts} ${x(curve.length - 1)},${zeroY}`;
+
+      let dots = "";
+      curve.forEach((c, i) => {
+        const cx = x(i), cy = y(c.net_profit_per_order);
+        const col = c.net_profit_per_order >= 0 ? "#10b981" : "#ef4444";
+        const isNear = Math.abs(c.return_rate_pct - activeRto) <= 2;
+        dots += `<circle cx="${cx}" cy="${cy}" r="${isNear ? 6 : 4}" fill="${col}" stroke="#0b1121" stroke-width="2" />`;
+        dots += `<text x="${cx}" y="${H - 8}" text-anchor="middle" fill="#94a3b8" font-size="10">${c.return_rate_pct}%</text>`;
+      });
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="profitGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" stroke="#475569" stroke-dasharray="4 4" />
+        <text x="6" y="${zeroY + 4}" fill="#94a3b8" font-size="10">0</text>
+        <polygon points="${areaPts}" fill="url(#profitGrad)" />
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${pts}" />
+        ${dots}
+      `;
+    }
+
+    // =========================================================================
+    // TAB 3: WHATSAPP CART RECOVERY STUDIO
+    // =========================================================================
+    function generateCartLocal(payload) {
+      const p = PROFILES[payload.country];
+      const econ = computeEconomicsLocal({
+        country: payload.country, selling_price: payload.cart_value, cogs: payload.cogs,
+        ad_cpa: payload.ad_cpa, expected_return_rate: 0.22, monthly_orders: 1000
+      });
+      const maxSafe = econ.guardrails.max_safe_discount_pct;
+      let approved = Math.min(payload.requested_discount_pct, maxSafe);
+      const perkOnly = approved < 3.0;
+      if (perkOnly) approved = 0;
+      const clamped = approved < payload.requested_discount_pct;
+      const code = perkOnly ? "VIPSHIP-4821" : `SAVE${Math.round(approved)}-4821`;
+      const first = (payload.customer_name || "العميل الكريم").split(" ")[0];
+      const priceFmt = `${payload.cart_value.toLocaleString()} ${payload.dialect === "en" ? p.currency : p.symbol}`;
+      const finalFmt = `${Math.round(payload.cart_value * (1 - approved / 100)).toLocaleString()} ${payload.dialect === "en" ? p.currency : p.symbol}`;
+      const inst = p.installments.join(" / ");
+
+      let steps = [];
+      if (payload.dialect === "eg") {
+        steps = [
+          { delay: "15m", delay_label_en: "+15m — Reminder (Zero Discount)", message_primary: `أهلاً يا ${first} 👋\nلاحظنا إنك سيبت *${payload.product_name}* في السلة بسعر ${priceFmt}.\nالقطعة محجوزة ليك دلوقتي للشحن السريع لـ ${payload.city} ⚡`, quick_replies: ["أكمل الطلب ✅", "عندي سؤال 💬"] },
+          { delay: "4h", delay_label_en: "+4h — Objection Handler", message_primary: `مساء الخير يا ${first} 🌟\nاطمن تماماً: *${payload.product_name}* أصلي 100% بضمان معتمد واستبدال سهل + متاح الدفع عند الاستلام أو (${inst}).`, quick_replies: ["تأكيد الشحن 🚚", "التقسيط 💳"] },
+          { delay: "24h", delay_label_en: perkOnly ? "+24h — Zero-Erosion VIP Perk" : `+24h — Margin-Safe ${approved}% Offer`, message_primary: perkOnly ? `عرض خاص ليك يا ${first} 🎁\nجهزنالك *أولوية شحن سريع + تغليف هدية مجاني* بالكود *${code}* بنفس السعر ${priceFmt}!` : `هدية خاصة ليك يا ${first} 🎁\nفعّلنالك خصم آمن *${approved}%* (${finalFmt} بدل ${priceFmt}) بالكود *${code}* لمدة 12 ساعة!`, quick_replies: ["تطبيق العرض 🎁"] }
+        ];
+      } else if (payload.dialect === "gulf") {
+        steps = [
+          { delay: "15m", delay_label_en: "+15m — Reminder (Zero Discount)", message_primary: `حياك الله أستاذ/ة ${first} 👋\nمنتج *${payload.product_name}* ما زال في سلتك بقيمة ${priceFmt}.\nحجزنا لك الكمية مؤقتاً لتوصيل سريع إلى ${payload.city} 🚚`, quick_replies: ["إتمام الطلب ✅", "استفسار 💬"] },
+          { delay: "4h", delay_label_en: "+4h — Objection Handler", message_primary: `مساك الله بالخير ${first} ✨\nبخصوص *${payload.product_name}* — المنتج أصلي 100% بشهادة ضمان ومتوفر الدفع عبر (${inst}) أو الدفع عند الاستلام.`, quick_replies: ["تأكيد الشحن 🚚", "خيارات الدفع 💳"] },
+          { delay: "24h", delay_label_en: perkOnly ? "+24h — Zero-Erosion VIP Perk" : `+24h — Margin-Safe ${approved}% Offer`, message_primary: perkOnly ? `ميزة حصرية لك يا ${first} 🎁\nأولوية شحن مستعجل + إلغاء رسوم COD عند السداد أونلاين بالرمز *${code}*!` : `عرض خاص لك أستاذ/ة ${first} 🎁\nخصم فوري *${approved}%* ليصبح الإجمالي ${finalFmt} بالرمز *${code}* لمدة 12 ساعة فقط!`, quick_replies: ["تفعيل العرض 🎁"] }
+        ];
+      } else {
+        steps = [
+          { delay: "15m", delay_label_en: "+15m — Reminder (Zero Discount)", message_primary: `Hi ${first} 👋 You left *${payload.product_name}* (${priceFmt}) in your cart. Stock is reserved for express delivery to ${payload.city}.`, quick_replies: ["Complete Order ✅"] },
+          { delay: "4h", delay_label_en: "+4h — Objection Handler", message_primary: `Quick check-in ${first} ✨ Authentic warranty, easy 14-day returns, and flexible checkout via ${inst} or COD.`, quick_replies: ["Confirm Delivery 🚚"] },
+          { delay: "24h", delay_label_en: perkOnly ? "+24h — Zero-Erosion VIP Perk" : `+24h — Margin-Safe ${approved}% Offer`, message_primary: perkOnly ? `Exclusive VIP perk ${first} 🎁 Unlock Priority Express Dispatch + Zero COD Fee using code *${code}*!` : `Special 12h offer ${first} 🎁 Enjoy *${approved}% OFF* (${finalFmt} vs ${priceFmt}) with code *${code}*!`, quick_replies: ["Claim Offer 🎁"] }
+        ];
+      }
+
+      return {
+        dialect: payload.dialect,
+        margin_guardrail: {
+          requested_discount_pct: payload.requested_discount_pct,
+          max_safe_discount_pct: maxSafe,
+          approved_discount_pct: approved,
+          discount_clamped: clamped,
+          coupon_code: code,
+          explanation_en: perkOnly
+            ? `Profit Guardrail Triggered: Max safe discount is ${maxSafe}% — replaced requested ${payload.requested_discount_pct}% coupon with a zero-margin-erosion VIP perk.`
+            : clamped
+              ? `Profit Guardrail Clamped: Requested ${payload.requested_discount_pct}% capped to ${approved}% (max safe ceiling ${maxSafe}%).`
+              : `Approved ${approved}% discount safely within ${maxSafe}% profit ceiling.`
+        },
+        steps
+      };
+    }
+
+    async function runCartRecovery() {
+      const payload = {
+        country: state.country,
+        dialect: document.getElementById("cartDialect").value,
+        scenario: document.getElementById("cartScenario").value,
+        customer_name: document.getElementById("cartCustomer").value,
+        city: document.getElementById("cartCity").value,
+        product_name: document.getElementById("cartProduct").value,
+        cart_value: Number(document.getElementById("cartValue").value) || 500,
+        cogs: Number(document.getElementById("cartCogs").value) || 180,
+        ad_cpa: Number(document.getElementById("cartCpa").value) || 80,
+        requested_discount_pct: Number(document.getElementById("cartReqDiscount").value) || 0
+      };
+
+      const res = (await apiFetch("/api/cart-recovery", { method: "POST", body: JSON.stringify(payload) })) || generateCartLocal(payload);
+      const mg = res.margin_guardrail;
+      const banner = document.getElementById("cartGuardrailBanner");
+      banner.className = `guardrail-banner ${mg.discount_clamped ? "clamped" : ""}`;
+      banner.innerHTML = `<strong>${mg.discount_clamped ? "🛡️ MARGIN GUARDRAIL CLAMPED" : "✅ MARGIN SAFE"}</strong> — ${mg.explanation_en}`;
+      document.getElementById("cartCouponBadge").textContent = `CODE: ${mg.coupon_code}`;
+      document.getElementById("waDialectTag").textContent = `${res.dialect.toUpperCase()} · ${state.country}`;
+
+      const box = document.getElementById("waStepsContainer");
+      box.innerHTML = res.steps.map((s, idx) => `
+        <div>
+          <div class="wa-step-tag">
+            <span>STEP ${idx + 1} · ${s.delay_label_en}</span>
+            <button class="btn-copy" onclick="copyString(${JSON.stringify(s.message_primary)})">📋 Copy</button>
+          </div>
+          <div class="wa-bubble" dir="auto">${s.message_primary}</div>
+          <div class="wa-replies">${(s.quick_replies || []).map(r => `<span class="wa-reply-chip">${r}</span>`).join("")}</div>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // TAB 4: CATALOG SEO & GEO/AEO JSON-LD GENERATOR
+    // =========================================================================
+    function generateSeoLocal(payload) {
+      const p = PROFILES[payload.country];
+      const titleAr = `${payload.title_ar} | ${payload.brand} — أفضل سعر في ${p.name_ar}`.slice(0, 62);
+      const metaAr = `اطلب ${payload.title_ar} الأصلي من ${payload.brand} بسعر ${payload.price.toLocaleString()} ${p.symbol} (شامل الضريبة) بضمان ${payload.warranty_months} شهر وشحن سريع في ${p.name_ar}.`.slice(0, 160);
+      const geoSummary = `يُعد ${payload.title_ar} من ${payload.brand} خياراً رائداً ضمن فئة ${payload.category} في ${p.name_ar} بسعر ${payload.price.toLocaleString()} ${p.symbol} شاملاً ${p.vat_label} مع ضمان ${payload.warranty_months} شهر وخيارات الدفع عند الاستلام والتقسيط (${p.installments.join(" / ")}).`;
+      const jsonLd = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": payload.title_ar,
+        "alternateName": payload.title_en,
+        "brand": { "@type": "Brand", "name": payload.brand },
+        "category": payload.category,
+        "description": geoSummary,
+        "offers": {
+          "@type": "Offer",
+          "priceCurrency": p.currency,
+          "price": Number(payload.price).toFixed(2),
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition"
+        }
+      };
+      return {
+        readiness_score: 100,
+        seo_meta: { seo_title_ar: titleAr, meta_description_ar: metaAr },
+        conversion_copy: { geo_citation_summary_ar: geoSummary },
+        html_embed_snippet: `<script type="application/ld+json">\n${JSON.stringify(jsonLd, null, 2)}\n<\/script>`
+      };
+    }
+
+    async function runCatalogSeo() {
+      const payload = {
+        country: state.country,
+        title_ar: document.getElementById("seoTitleAr").value,
+        title_en: document.getElementById("seoTitleEn").value,
+        brand: document.getElementById("seoBrand").value,
+        category: document.getElementById("seoCategory").value,
+        price: Number(document.getElementById("seoPrice").value) || 0,
+        warranty_months: Number(document.getElementById("seoWarranty").value) || 12,
+        features_ar: document.getElementById("seoFeatures").value.split("\n").filter(Boolean)
+      };
+
+      const res = (await apiFetch("/api/catalog-seo", { method: "POST", body: JSON.stringify(payload) })) || generateSeoLocal(payload);
+      document.getElementById("seoScoreBadge").textContent = `Readiness: ${res.readiness_score}/100`;
+      document.getElementById("seoOutTitleAr").textContent = res.seo_meta.seo_title_ar;
+      document.getElementById("seoOutMetaAr").textContent = res.seo_meta.meta_description_ar;
+      document.getElementById("seoGeoSummary").textContent = res.conversion_copy.geo_citation_summary_ar;
+      document.getElementById("seoJsonLdPre").textContent = res.html_embed_snippet;
+    }
+
+    function copyText(elId) {
+      const text = document.getElementById(elId).textContent;
+      copyString(text);
+    }
+
+    function copyString(text) {
+      if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+    }
+
+    // Boot sequence
+    (async () => {
+      await detectBackend();
+      await setCountry("EG");
+    })();
+  </script>
+</body>
+</html>

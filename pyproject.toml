@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mena-ecommerce-ai-warroom"
+version = "1.0.0"
+description = "Enterprise MENA E-Commerce AI War-Room (Egypt, Saudi Arabia & UAE Commerce Operations OS) — COD Fraud Shield, Multi-Currency VAT/ROAS Engine, Margin-Safe WhatsApp Recovery & Arabic GEO/SEO."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Eng. Ibrahim Elghazaly", email = "ibrahim@tantajobs.com" }
+]
+keywords = [
+  "ecommerce",
+  "mena",
+  "cod-fraud",
+  "zatca",
+  "shopify",
+  "salla",
+  "zid",
+  "whatsapp",
+  "n8n",
+  "ai-agents"
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Office/Business :: Financial",
+]
+
+[project.urls]
+Homepage = "https://github.com/madonamero8-ship-it/mena-ecommerce-ai-warroom"
+Academy = "https://tantajobs.com"
+
+[project.scripts]
+warroom-server = "commerce_warroom.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

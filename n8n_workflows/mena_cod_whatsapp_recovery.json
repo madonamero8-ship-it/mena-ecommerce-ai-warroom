@@ -1,0 +1,601 @@
+{
+  "name": "Guard MENA COD Orders and Trigger WhatsApp Recovery",
+  "description": "Scores incoming Shopify, Salla, Zid, and WooCommerce COD orders through the MENA E-Commerce AI War-Room API, auto-confirms safe orders, dispatches margin-safe Arabic/English WhatsApp OTP or prepaid conversion messages for medium/high risk, and alerts fraud ops on critical orders with full 4xx/5xx error handling.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "sticky-setup",
+      "name": "Setup & Credentials Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -240
+      ],
+      "parameters": {
+        "content": "### MENA COD Defense & WhatsApp Setup\nCreate 3 n8n credentials (zero secrets in JSON): `httpHeaderAuth` (Store Webhook + War-Room API) and `httpBearerAuth` (Meta WhatsApp Cloud API). Set n8n Variables: `WARROOM_API_URL`, `WHATSAPP_PHONE_NUMBER_ID`, `OPS_ALERT_WEBHOOK_URL`.",
+        "width": 540,
+        "height": 160,
+        "color": 7
+      }
+    },
+    {
+      "id": "sticky-routing",
+      "name": "Risk Routing Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        -240
+      ],
+      "parameters": {
+        "content": "### Automated COD Risk Routing\n0–29 AUTO_CONFIRM → ship directly | 30–79 WHATSAPP_OTP_VERIFY / PREPAID_REQUIRED → WhatsApp confirmation + margin-safe prepaid link | 80–100 MANUAL_REVIEW → alert Fraud Ops.",
+        "width": 560,
+        "height": 160,
+        "color": 5
+      }
+    },
+    {
+      "id": "sticky-errors",
+      "name": "Error Handling Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        470
+      ],
+      "parameters": {
+        "content": "### Production Error Resilience\nEvery HTTP node retries 3× (5s backoff) and routes `output(1)` (`onError: continueErrorOutput`) to a structured 5xx JSON responder — callers never time out silently.",
+        "width": 560,
+        "height": 140,
+        "color": 3
+      }
+    },
+    {
+      "id": "node-webhook-in",
+      "name": "Receive Store Order Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        120
+      ],
+      "webhookId": "mena-cod-guard-webhook",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mena-cod-guard",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": false
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_STORE_WEBHOOK_CREDENTIAL_ID",
+          "name": "Store Webhook Header Auth"
+        }
+      },
+      "notes": "Accepts normalized or native order webhooks from Shopify, Salla, Zid, or WooCommerce."
+    },
+    {
+      "id": "node-validate-payload",
+      "name": "Validate Order Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        100,
+        120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-validation",
+              "name": "validation",
+              "type": "object",
+              "value": "={{ (() => {\n  // Normalize Shopify, Salla, Zid, and WooCommerce order webhooks into one contract\n  const raw = $('Receive Store Order Webhook').item.json.body || {};\n  const shipping = raw.shipping_address || raw.shipping || raw.customer || {};\n  const normalized = {\n    order_id: String(raw.order_id || raw.reference_id || raw.id || ''),\n    country: String(raw.country || shipping.country_code || raw.currency || 'EG').toUpperCase(),\n    customer_name: String(raw.customer_name || shipping.name || raw.customer?.first_name || '').trim(),\n    phone: String(raw.phone || shipping.phone || raw.customer?.mobile || '').trim(),\n    address: String(raw.address || shipping.address1 || shipping.street || '').trim(),\n    city_or_governorate: String(raw.city_or_governorate || raw.city || shipping.city || shipping.province || '').trim(),\n    order_total: Number(raw.order_total ?? raw.total_price ?? raw.amounts?.total?.amount ?? 0),\n    item_count: Number(raw.item_count || (Array.isArray(raw.line_items) ? raw.line_items.length : 1) || 1),\n    payment_method: String(raw.payment_method || (raw.gateway === 'cod' ? 'COD' : 'COD')).toUpperCase(),\n    prior_orders: Number(raw.prior_orders || 0),\n    prior_delivered: Number(raw.prior_delivered || 0),\n    prior_canceled_or_rto: Number(raw.prior_canceled_or_rto || 0),\n    recent_orders_24h: Number(raw.recent_orders_24h || 1),\n    order_timestamp: raw.order_timestamp || raw.created_at || DateTime.now().toISO(),\n    platform: String(raw.platform || 'shopify').toLowerCase(),\n    product_summary: String(raw.product_summary || raw.line_items?.[0]?.title || 'Order Items')\n  };\n  const errors = [];\n  if (!normalized.order_id) errors.push('order_id is required');\n  if (!normalized.phone) errors.push('phone is required');\n  if (!['EG', 'SA', 'AE', 'EGP', 'SAR', 'AED'].includes(normalized.country)) {\n    errors.push('country must be EG, SA, or AE');\n  }\n  if (!Number.isFinite(normalized.order_total) || normalized.order_total <= 0) {\n    errors.push('order_total must be a positive number');\n  }\n  return {\n    valid: errors.length === 0,\n    details: errors,\n    order: normalized,\n    requiredSchema: {\n      order_id: 'string (required)',\n      country: 'EG | SA | AE',\n      phone: 'string (required)',\n      order_total: 'positive number (required)',\n      address: 'string',\n      city_or_governorate: 'string'\n    }\n  };\n})() }}"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "notes": "Schema validator & multi-platform adapter (Shopify/Salla/Zid/WooCommerce) using a single Set IIFE."
+    },
+    {
+      "id": "node-if-valid",
+      "name": "If Order Payload Valid",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        340,
+        120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-valid",
+              "leftValue": "={{ $('Validate Order Payload').item.json.validation.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "node-respond-400",
+      "name": "Respond 400 Validation Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        580,
+        320
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  error: 'validation_error',\n  message: 'Incoming store order webhook payload failed validation.',\n  details: $('Validate Order Payload').item.json.validation.details,\n  required_schema: $('Validate Order Payload').item.json.validation.requiredSchema\n} }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "node-score-cod",
+      "name": "Score COD Fraud Risk",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        580,
+        40
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.WARROOM_API_URL || 'http://warroom:8080') + '/api/score-cod' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $('Validate Order Payload').item.json.validation.order }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_WARROOM_API_CREDENTIAL_ID",
+          "name": "War-Room API Key Auth"
+        }
+      },
+      "notes": "Calls MENA E-Commerce AI War-Room /api/score-cod. Uses httpHeaderAuth (X-API-Key) credential."
+    },
+    {
+      "id": "node-switch-action",
+      "name": "Route by COD Risk Action",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        840,
+        20
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "AUTO_CONFIRM",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Score COD Fraud Risk').item.json.recommended_action }}",
+                    "rightValue": "AUTO_CONFIRM",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "WHATSAPP_VERIFY_OR_PREPAID",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Score COD Fraud Risk').item.json.recommended_action }}",
+                    "rightValue": "WHATSAPP_OTP_VERIFY",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "leftValue": "={{ $('Score COD Fraud Risk').item.json.recommended_action }}",
+                    "rightValue": "PREPAID_REQUIRED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              }
+            },
+            {
+              "outputKey": "MANUAL_REVIEW",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Score COD Fraud Risk').item.json.recommended_action }}",
+                    "rightValue": "MANUAL_REVIEW",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "node-respond-auto",
+      "name": "Respond Auto Confirmed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        -120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  status: 'auto_confirmed',\n  order_id: $('Score COD Fraud Risk').item.json.order_id,\n  risk_score: $('Score COD Fraud Risk').item.json.risk_score,\n  recommended_action: $('Score COD Fraud Risk').item.json.recommended_action,\n  ready_for_courier_dispatch: true\n} }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "node-generate-wa",
+      "name": "Generate Margin-Safe WhatsApp Script",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        40
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.WARROOM_API_URL || 'http://warroom:8080') + '/api/cart-recovery' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  country: $('Score COD Fraud Risk').item.json.country,\n  scenario: $('Score COD Fraud Risk').item.json.recommended_action === 'PREPAID_REQUIRED' ? 'PREPAID_CONVERSION' : 'COD_CONFIRMATION',\n  order_id: $('Score COD Fraud Risk').item.json.order_id,\n  verification_otp: $('Score COD Fraud Risk').item.json.verification_otp,\n  customer_name: $('Validate Order Payload').item.json.validation.order.customer_name,\n  product_name: $('Validate Order Payload').item.json.validation.order.product_summary,\n  city: $('Validate Order Payload').item.json.validation.order.city_or_governorate,\n  cart_value: $('Validate Order Payload').item.json.validation.order.order_total,\n  phone: $('Score COD Fraud Risk').item.json.normalized_phone || $('Validate Order Payload').item.json.validation.order.phone,\n  requested_discount_pct: 5\n} }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_WARROOM_API_CREDENTIAL_ID",
+          "name": "War-Room API Key Auth"
+        }
+      }
+    },
+    {
+      "id": "node-send-wa",
+      "name": "Send WhatsApp Cloud Message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1380,
+        40
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://graph.facebook.com/v21.0/' + ($vars.WHATSAPP_PHONE_NUMBER_ID || 'REPLACE_PHONE_NUMBER_ID') + '/messages' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $('Generate Margin-Safe WhatsApp Script').item.json.whatsapp_cloud_api_preview }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "REPLACE_WITH_WHATSAPP_BEARER_CREDENTIAL_ID",
+          "name": "Meta WhatsApp Cloud API Token"
+        }
+      },
+      "notes": "Uses httpBearerAuth credential for Meta WhatsApp Cloud API — never store permanent tokens inline."
+    },
+    {
+      "id": "node-respond-wa",
+      "name": "Respond WhatsApp Dispatched",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1640,
+        40
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  status: 'whatsapp_verification_sent',\n  order_id: $('Score COD Fraud Risk').item.json.order_id,\n  risk_score: $('Score COD Fraud Risk').item.json.risk_score,\n  recommended_action: $('Score COD Fraud Risk').item.json.recommended_action,\n  margin_guardrail: $('Generate Margin-Safe WhatsApp Script').item.json.margin_guardrail,\n  ready_for_courier_dispatch: false\n} }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "node-alert-ops",
+      "name": "Alert Fraud Ops Channel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        220
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $vars.OPS_ALERT_WEBHOOK_URL || 'https://hooks.example.com/fraud-ops' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  severity: 'CRITICAL_COD_RISK',\n  order_id: $('Score COD Fraud Risk').item.json.order_id,\n  country: $('Score COD Fraud Risk').item.json.country,\n  risk_score: $('Score COD Fraud Risk').item.json.risk_score,\n  reasons_ar: $('Score COD Fraud Risk').item.json.reasons_ar,\n  reasons_en: $('Score COD Fraud Risk').item.json.reasons_en,\n  expected_rto_loss: $('Score COD Fraud Risk').item.json.expected_rto_loss_unscreened\n} }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_OPS_WEBHOOK_CREDENTIAL_ID",
+          "name": "Fraud Ops Alert Auth"
+        }
+      }
+    },
+    {
+      "id": "node-respond-review",
+      "name": "Respond Held For Review",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1380,
+        220
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  status: 'held_for_manual_review',\n  order_id: $('Score COD Fraud Risk').item.json.order_id,\n  risk_score: $('Score COD Fraud Risk').item.json.risk_score,\n  recommended_action: 'MANUAL_REVIEW',\n  reasons_ar: $('Score COD Fraud Risk').item.json.reasons_ar,\n  ready_for_courier_dispatch: false\n} }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "node-respond-error",
+      "name": "Respond Upstream Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1380,
+        420
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  error: /timeout|ETIMEDOUT/i.test($json.error?.message || $json.message || '') ? 'upstream_timeout' : 'upstream_error',\n  message: $json.error?.message || $json.message || 'Downstream War-Room or WhatsApp API call failed after retries.',\n  order_id: $('Validate Order Payload').item.json.validation?.order?.order_id || null,\n  retryable: true\n} }}",
+        "options": {
+          "responseCode": "={{ (() => {\n  // Map upstream failure message to proper HTTP 5xx / 429 status code\n  const msg = $json.error?.message || $json.message || '';\n  if (/429|rate limit/i.test(msg)) return 429;\n  if (/timeout|ETIMEDOUT/i.test(msg)) return 504;\n  if (/ECONNREFUSED|ENOTFOUND|502|503/i.test(msg)) return 502;\n  return 500;\n})() }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receive Store Order Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Order Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Order Payload": {
+      "main": [
+        [
+          {
+            "node": "If Order Payload Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Order Payload Valid": {
+      "main": [
+        [
+          {
+            "node": "Score COD Fraud Risk",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 400 Validation Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score COD Fraud Risk": {
+      "main": [
+        [
+          {
+            "node": "Route by COD Risk Action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Upstream Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by COD Risk Action": {
+      "main": [
+        [
+          {
+            "node": "Respond Auto Confirmed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate Margin-Safe WhatsApp Script",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Alert Fraud Ops Channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Margin-Safe WhatsApp Script": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp Cloud Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Upstream Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send WhatsApp Cloud Message": {
+      "main": [
+        [
+          {
+            "node": "Respond WhatsApp Dispatched",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Upstream Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Fraud Ops Channel": {
+      "main": [
+        [
+          {
+            "node": "Respond Held For Review",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Upstream Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": [
+    {
+      "name": "mena-ecommerce"
+    },
+    {
+      "name": "cod-fraud"
+    },
+    {
+      "name": "whatsapp-recovery"
+    }
+  ],
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "mena-ecommerce-ai-warroom-template"
+  }
+}
